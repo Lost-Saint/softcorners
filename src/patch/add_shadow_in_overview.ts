@@ -9,7 +9,6 @@ import Graphene from 'gi://Graphene';
 
 import {overview} from 'resource:///org/gnome/shell/ui/main.js';
 
-import {createLinearFilterEffect} from '../effect/linear_filter_effect.js';
 import {asRoundedWindowActor, shouldEnableEffect} from '../manager/utils.js';
 import {OVERVIEW_SHADOW_ACTOR, SHADOW_PADDING} from '../utils/constants.js';
 import {logDebug} from '../utils/log.js';
@@ -62,11 +61,6 @@ export async function addShadowInOverview(
     // windowContainer has the actual contents of the window preview
     const windowContainer = self.windowContainer;
 
-    // Apply linear interpolation to the window preview to make it look
-    // better (there's an upstream GNOME bug causing windows to be blurry,
-    // this makes the effect less noticeable)
-    windowContainer.firstChild?.add_effect(createLinearFilterEffect());
-
     // Create a clone of the window's shadow actor and add it to the preview
     const shadowActorClone = new OverviewShadowActorClone(shadow, self);
     windowContainer.bind_property('scale-x', shadowActorClone, 'scale-x', 1);
@@ -118,14 +112,15 @@ const OverviewShadowActorClone = GObject.registerClass(
 
             const metaWindow =
                 this.windowPreview._windowActor.get_meta_window();
-            if (!metaWindow) {
-                return;
-            }
 
             // Scale the shadow by the same scale factor that the window preview
             // is scaled by.
-            const frameWidth = metaWindow.get_frame_rect().width;
+            const frameWidth = metaWindow?.get_frame_rect().width ?? 0;
             if (frameWidth <= 0) {
+                // Clutter needs an allocation on every pass, so collapse the
+                // shadow instead of skipping it.
+                box.set_size(0, 0);
+                super.vfunc_allocate(box);
                 return;
             }
             const containerScaleFactor =

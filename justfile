@@ -2,7 +2,7 @@
 set shell := ['bash', '-O', 'globstar', '-c']
 
 buildDir := './_build'
-uuid := 'soft-corners@lostsaint'
+uuid := 'soft-corners@lost-saint.gg'
 
 # Compile the extension and all resources
 build: clean && pot

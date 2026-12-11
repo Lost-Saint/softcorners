@@ -1,9 +1,9 @@
 {
     "name": "Soft Corners",
     "description": "Add rounded corners to all windows. Fork of the now unmaintained Rounded Window Corners extension.",
-    "uuid": "soft-corners@lostsaint",
+    "uuid": "soft-corners@lost-saint.gg",
     "url": "https://github.com/lost-saint/softcorners",
-    "gettext-domain": "soft-corners@lostsaint",
+    "gettext-domain": "soft-corners@lost-saint.gg",
     "settings-schema": "org.gnome.shell.extensions.soft-corners",
     "shell-version": ["50", "51"]
 }
