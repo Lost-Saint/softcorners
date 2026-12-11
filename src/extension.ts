@@ -12,7 +12,7 @@ import {
     addShadowsInWorkspaceSwitch,
     removeShadowsAfterWorkspaceSwitch,
 } from './patch/workspace_switch.js';
-import {logDebug} from './utils/log.js';
+import {logDebug, logError} from './utils/log.js';
 import {initPrefs, uninitPrefs} from './utils/settings.js';
 import {WindowPicker} from './window_picker/service.js';
 
@@ -65,7 +65,7 @@ export default class RoundedWindowCornersReborn extends Extension {
             addWindow =>
                 function (window) {
                     addWindow.call(this, window);
-                    addShadowInOverview(window, this);
+                    addShadowInOverview(window, this).catch(logError);
                 },
         );
 

@@ -31,9 +31,21 @@ export async function addShadowInOverview(
         return;
     }
 
+    // The preview can be destroyed while we wait below (e.g. the overview
+    // closes or the window goes away); touching it afterwards logs
+    // "already disposed" errors.
+    let previewDestroyed = false;
+    const destroyId = self.connect('destroy', () => {
+        previewDestroyed = true;
+    });
+
     // If the original window doesn't have rounded corners or a shadow,
     // we don't need to do anything, so we can skip it.
     const hasRoundedCorners = await shouldEnableEffect(window);
+    if (previewDestroyed) {
+        return;
+    }
+    self.disconnect(destroyId);
     const windowActor = window.get_compositor_private();
     // The compositor actor can be missing (or torn down) for windows that
     // are being created or destroyed while the overview is built.
